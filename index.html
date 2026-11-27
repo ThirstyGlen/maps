@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!--
+  SETUP (about 10 minutes)
+
+  1. In Google My Maps, open your map, then: Share > make sure link sharing is on
+     (Google's embed instructions say "Public on the web").
+  2. Click the three-dot menu next to the map title > "Embed on my site".
+     In the code it shows, copy the value after  mid=  (stop before any &).
+  3. Paste it below, replacing PASTE_MAP_ID_HERE. To add more maps, copy the
+     whole { ... } line and give each map its own id, title and mid.
+  4. GitHub: create a public repo, upload this file as index.html, then
+     Settings > Pages > Deploy from a branch > main / (root).
+     Your page will be at https://YOUR-USERNAME.github.io/REPO-NAME/
+     (a map can be linked directly with a suffix such as #japan).
+  5. On the iPhone, open the page in Safari > Share > Add to Home Screen.
+     Optional: add a 180x180 PNG named icon.png next to this file for a
+     proper Home Screen icon (otherwise iOS uses a screenshot of the page).
+
+  The page asks search engines not to index it, but anyone with the map's
+  link can still view the map, so keep hotel names and dates out of the cards.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151d1f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Our maps">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>Our maps</title>
+<style>
+  :root {
+    --bg: #f5f7f6;
+    --bar: #ffffff;
+    --ink: #16282b;
+    --muted: #566b6e;
+    --line: #d6dedd;
+    --accent: #1f6f78;
+    --on-accent: #ffffff;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1516;
+      --bar: #151d1f;
+      --ink: #e6eeee;
+      --muted: #9bb0b2;
+      --line: #263436;
+      --accent: #5cc0c9;
+      --on-accent: #0b1415;
+    }
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { margin: 0; font-size: 1.05rem; font-weight: 650; white-space: nowrap; }
+  #tabs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #tabs::-webkit-scrollbar { display: none; }
+  #tabs button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  #tabs button[aria-current="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  #full {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #tabs button:focus-visible, #full:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { flex: 1; min-height: 0; display: flex; }
+  iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+  #msg { margin: auto; max-width: 34rem; padding: 24px; }
+  #msg h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  #msg p { margin: 0; color: var(--muted); }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Our maps</h1>
+  <nav id="tabs" aria-label="Maps"></nav>
+  <a id="full" target="_blank" rel="noopener" hidden>Open full screen</a>
+</header>
+<main>
+  <iframe id="frame" title="Google My Maps" allowfullscreen referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
+  <div id="msg" hidden>
+    <h2>This map isn’t connected yet</h2>
+    <p>Open <code>index.html</code>, replace <code>PASTE_MAP_ID_HERE</code> with your map’s ID, and save the file.</p>
+  </div>
+  <noscript><div id="msg" style="margin:auto;padding:24px"><h2>JavaScript is needed</h2><p>Turn on JavaScript to load the map.</p></div></noscript>
+</main>
+<script>
+  // ---- Edit this part ----
+  const SITE_TITLE = 'Our maps';
+  const MAPS = [
+    { id: 'japan', title: 'Japan', mid: '1VPYe4on2yvluDWk_l3fPhyPgPzGkx0Y' }
+  ];
+  // ------------------------
+
+  const $ = (s) => document.querySelector(s);
+  const tabs = $('#tabs'), frame = $('#frame'), title = $('#title'), full = $('#full'), msg = $('#msg');
+
+  function cleanMid(raw) {
+    const m = /mid=([^&"'\s]+)/.exec(raw || '');
+    return (m ? m[1] : (raw || '')).trim();
+  }
+
+  function current() {
+    const id = location.hash.slice(1);
+    return MAPS.find((m) => m.id === id) || MAPS[0];
+  }
+
+  function render() {
+    const m = current();
+    const many = MAPS.length > 1;
+    title.textContent = many ? SITE_TITLE : m.title;
+    document.title = many ? m.title + ' – ' + SITE_TITLE : m.title;
+
+    tabs.hidden = !many;
+    tabs.replaceChildren(...MAPS.map((x) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = x.title;
+      b.setAttribute('aria-current', String(x.id === m.id));
+      b.addEventListener('click', () => { location.hash = x.id; });
+      return b;
+    }));
+
+    const mid = cleanMid(m.mid);
+    const ready = mid && !mid.startsWith('PASTE');
+    msg.hidden = ready;
+    frame.hidden = !ready;
+    full.hidden = !ready;
+    if (ready) {
+      const src = 'https://www.google.com/maps/d/embed?mid=' + encodeURIComponent(mid);
+      if (frame.getAttribute('src') !== src) frame.src = src;
+      full.href = 'https://www.google.com/maps/d/viewer?mid=' + encodeURIComponent(mid);
+    }
+  }
+
+  window.addEventListener('hashchange', render);
+  render();
+</script>
+</body>
+</html>
